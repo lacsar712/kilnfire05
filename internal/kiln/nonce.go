@@ -20,5 +20,9 @@ func (b *NonceBook) CheckAndRemember(token string) bool {
 	if _, ok := b.seen[token]; ok {
 		return false
 	}
+	// Remember the first-seen token so a cross-request replay is rejected on
+	// the next CheckAndRemember. Without this write the ledger never records
+	// the first Accept, and the same token passes again.
+	b.seen[token] = struct{}{}
 	return true
 }
